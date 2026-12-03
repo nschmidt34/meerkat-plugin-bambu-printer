@@ -1,0 +1,37 @@
+<UserControl x:Class="Meerkat.Plugins.BambuPrinter.Views.PrinterTerminalView"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel>
+        <DockPanel MinHeight="24" Margin="0,0,0,4">
+            <Button x:Name="CopyButton" DockPanel.Dock="Right" Content="Copy" FontSize="11" Margin="8,0,0,0" Click="OnCopy" />
+            <Button x:Name="LatestButton" DockPanel.Dock="Right" Content="Jump to latest" FontSize="11" IsVisible="False" Click="OnLatest" />
+            <TextBlock Theme="{DynamicResource Overlay.ColumnHeader}" FontSize="10.5" Text="TERMINAL · READ ONLY" VerticalAlignment="Center" />
+        </DockPanel>
+        <Border Background="{DynamicResource Overlay.SurfaceRaised}"
+                BorderBrush="{DynamicResource Overlay.Border}"
+                BorderThickness="1"
+                CornerRadius="6"
+                Padding="8,6">
+            <ScrollViewer x:Name="Scroller" Height="190" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+                <ItemsControl x:Name="Lines" ItemsSource="{Binding Log.Lines}" Focusable="False">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <!-- One height for every line, so that the view can stay put when old lines are dropped. -->
+                            <TextBlock Classes="line"
+                                       Text="{Binding}"
+                                       Height="15"
+                                       FontFamily="{DynamicResource Overlay.MonoFont}"
+                                       FontSize="10.5"
+                                       TextWrapping="NoWrap" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </Border>
+    </StackPanel>
+</UserControl>

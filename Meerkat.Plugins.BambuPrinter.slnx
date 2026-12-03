@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="Meerkat.Plugins.BambuPrinter/Meerkat.Plugins.BambuPrinter.csproj" />
+  <Project Path="tests/Meerkat.Plugins.BambuPrinter.Tests/Meerkat.Plugins.BambuPrinter.Tests.csproj" />
+</Solution>

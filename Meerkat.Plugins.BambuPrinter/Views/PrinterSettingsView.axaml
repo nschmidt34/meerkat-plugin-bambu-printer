@@ -1,0 +1,131 @@
+<UserControl x:Class="Meerkat.Plugins.BambuPrinter.Views.PrinterSettingsView"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Styles>
+        <Style Selector="Ellipse.connection">
+            <Setter Property="Fill" Value="{DynamicResource Overlay.TextMuted}" />
+        </Style>
+        <Style Selector="Ellipse.connection.connected">
+            <Setter Property="Fill" Value="{DynamicResource Overlay.Success}" />
+        </Style>
+        <Style Selector="Ellipse.connection.failed">
+            <Setter Property="Fill" Value="{DynamicResource Overlay.Danger}" />
+        </Style>
+        <Style Selector="TextBlock.message">
+            <Setter Property="Foreground" Value="{DynamicResource Overlay.Text}" />
+        </Style>
+        <Style Selector="TextBlock.message.failed">
+            <Setter Property="Foreground" Value="{DynamicResource Overlay.Danger}" />
+        </Style>
+    </UserControl.Styles>
+
+    <StackPanel>
+        <TextBlock Theme="{DynamicResource Overlay.Hint}"
+                   TextWrapping="Wrap"
+                   TextTrimming="None"
+                   Text="A Bambu Lab printer in LAN mode, such as a P1S. Its screen shows address, serial number and access code. For the controls it also needs Developer Mode; watching works without." />
+
+        <TextBlock Theme="{DynamicResource Overlay.FormLabel}" Text="Printer address" Margin="0,12,0,0" />
+        <TextBox x:Name="AddressBox" Margin="0,6,0,0" Width="320" HorizontalAlignment="Left" Text="{Binding Address}" />
+
+        <TextBlock Theme="{DynamicResource Overlay.FormLabel}" Text="Serial number" Margin="0,10,0,0" />
+        <TextBox x:Name="SerialBox" Margin="0,6,0,0" Width="320" HorizontalAlignment="Left" Text="{Binding Serial}" FontFamily="{DynamicResource Overlay.MonoFont}" />
+
+        <TextBlock Theme="{DynamicResource Overlay.FormLabel}" Text="Access code" Margin="0,10,0,0" />
+        <Grid Margin="0,6,0,0" Width="320" HorizontalAlignment="Left">
+            <TextBox x:Name="AccessCodeBox" PasswordChar="●" TextChanged="OnAccessCodeChanged" />
+            <!-- The stored code is never loaded into the page; dots show that there is one. -->
+            <TextBlock x:Name="StoredCodePlaceholder"
+                       Text="••••••••"
+                       Margin="8,0,0,0"
+                       VerticalAlignment="Center"
+                       IsHitTestVisible="False"
+                       Foreground="{DynamicResource Overlay.TextMuted}"
+                       IsVisible="{Binding ShowStoredCodePlaceholder}" />
+        </Grid>
+        <TextBlock Theme="{DynamicResource Overlay.Hint}"
+                   TextWrapping="Wrap"
+                   TextTrimming="None"
+                   Margin="0,4,0,0"
+                   Text="Kept in the keyring of your system, never in the settings file." />
+
+        <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+            <Button x:Name="ConnectButton" Content="Connect" Command="{Binding ConnectCommand}" />
+            <Button x:Name="RemoveButton" Content="Remove printer" Margin="8,0,0,0" Command="{Binding RemoveCommand}" IsVisible="{Binding IsStored}" />
+        </StackPanel>
+
+        <TextBlock x:Name="MessageText"
+                   Classes="message"
+                   Classes.failed="{Binding IsProblem}"
+                   TextWrapping="Wrap"
+                   FontSize="11"
+                   Margin="0,8,0,0"
+                   Text="{Binding Message}"
+                   IsVisible="{Binding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+        <Border x:Name="CertificateQuestion"
+                Background="{DynamicResource Overlay.SurfaceRaised}"
+                BorderBrush="{DynamicResource Overlay.Accent}"
+                BorderThickness="1"
+                CornerRadius="6"
+                Padding="12,10"
+                Margin="0,10,0,0"
+                IsVisible="{Binding IsAsking}">
+            <StackPanel>
+                <TextBlock x:Name="QuestionText" Text="{Binding Question}" TextWrapping="Wrap" FontWeight="SemiBold" />
+                <TextBlock Theme="{DynamicResource Overlay.Hint}" Text="SHA-256 fingerprint of the certificate" Margin="0,8,0,2" />
+                <SelectableTextBlock x:Name="FingerprintText"
+                                     Text="{Binding OfferedFingerprint}"
+                                     TextWrapping="Wrap"
+                                     FontFamily="{DynamicResource Overlay.MonoFont}"
+                                     FontSize="11" />
+                <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                    <Button x:Name="TrustButton" Theme="{DynamicResource Overlay.PrimaryButton}" Content="Trust and connect" Command="{Binding TrustCommand}" />
+                    <Button x:Name="DistrustButton" Content="Cancel" Margin="8,0,0,0" Command="{Binding DistrustCommand}" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <TextBlock Theme="{DynamicResource Overlay.FormLabel}" Text="Program that starts prints (optional)" Margin="0,16,0,0" />
+        <TextBox x:Name="ProgramBox" Margin="0,6,0,0" Width="320" HorizontalAlignment="Left" Text="{Binding PrintProgram}"
+                 PlaceholderText="~/bin/print-file" FontFamily="{DynamicResource Overlay.MonoFont}"
+                 LostFocus="OnProgramEntered" KeyDown="OnProgramKey" />
+        <TextBlock Theme="{DynamicResource Overlay.FormLabel}" Text="Argument that starts the print" Margin="0,10,0,0" />
+        <TextBox x:Name="StartArgumentBox" Margin="0,6,0,0" Width="160" HorizontalAlignment="Left" Text="{Binding PrintStartArgument}"
+                 PlaceholderText="--start" FontFamily="{DynamicResource Overlay.MonoFont}"
+                 LostFocus="OnProgramEntered" KeyDown="OnProgramKey" />
+        <CheckBox x:Name="ExternalSpoolBox" Margin="0,8,0,0" Content="The program prints from the external spool, not from the AMS"
+                  IsChecked="{Binding PrintsFromExternalSpool}" Command="{Binding StoreProgramCommand}" />
+        <TextBlock Theme="{DynamicResource Overlay.Hint}"
+                   TextWrapping="Wrap"
+                   TextTrimming="None"
+                   Margin="0,4,0,0"
+                   Text="Your own program, run with the sliced .3mf file: with the file alone it only prepares, with the file and the argument it uploads and starts, and it ends with 0 if that worked. It has to print on this printer. Empty both fields to switch starting off." />
+        <TextBlock x:Name="ProgramMessageText"
+                   Classes="message"
+                   Classes.failed="{Binding IsProgramProblem}"
+                   TextWrapping="Wrap"
+                   FontSize="11"
+                   Margin="0,6,0,0"
+                   Text="{Binding ProgramMessage}"
+                   IsVisible="{Binding ProgramMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+        <StackPanel Margin="0,16,0,0" IsVisible="{Binding IsStored}">
+            <DockPanel>
+                <Ellipse DockPanel.Dock="Left"
+                         Classes="connection"
+                         Classes.connected="{Binding IsConnected}"
+                         Classes.failed="{Binding HasConnectionProblem}"
+                         Width="7" Height="7" Margin="0,4,7,0" VerticalAlignment="Top" />
+                <TextBlock x:Name="ConnectionText" Text="{Binding ConnectionText}" TextWrapping="Wrap" FontSize="11" />
+            </DockPanel>
+            <TextBlock Theme="{DynamicResource Overlay.Hint}" Text="Confirmed certificate (SHA-256)" Margin="0,10,0,2" />
+            <SelectableTextBlock x:Name="PinnedText"
+                                 Text="{Binding PinnedFingerprint}"
+                                 TextWrapping="Wrap"
+                                 FontFamily="{DynamicResource Overlay.MonoFont}"
+                                 FontSize="10.5"
+                                 Foreground="{DynamicResource Overlay.TextMuted}" />
+        </StackPanel>
+    </StackPanel>
+</UserControl>

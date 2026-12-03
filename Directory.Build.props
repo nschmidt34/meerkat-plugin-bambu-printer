@@ -1,0 +1,20 @@
+<Project>
+  <!-- A Local.props next to this file, not under version control, may set MeerkatSource. -->
+  <Import Project="Local.props" Condition="Exists('Local.props')" />
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <AnalysisLevel>latest</AnalysisLevel>
+
+    <!-- What the Linux app of Meerkat brings; the plugin is built against the same versions. -->
+    <AvaloniaVersion>12.2.1</AvaloniaVersion>
+    <AvaloniaUseCompiledBindingsByDefault>false</AvaloniaUseCompiledBindingsByDefault>
+
+    <!-- A source tree of Meerkat with the Linux app: the plugin is built against the contracts in it. -->
+    <MeerkatSource Condition="'$(MeerkatSource)' == ''">$(MSBuildThisFileDirectory)../meerkat</MeerkatSource>
+    <MeerkatRoot>$([MSBuild]::EnsureTrailingSlash('$(MeerkatSource)'))</MeerkatRoot>
+  </PropertyGroup>
+</Project>

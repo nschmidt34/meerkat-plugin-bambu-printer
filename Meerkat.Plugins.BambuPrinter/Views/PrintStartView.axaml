@@ -1,0 +1,129 @@
+<UserControl x:Class="Meerkat.Plugins.BambuPrinter.Views.PrintStartView"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Styles>
+        <Style Selector="TextBlock.status">
+            <Setter Property="Foreground" Value="{DynamicResource Overlay.Text}" />
+        </Style>
+        <Style Selector="TextBlock.status.failed">
+            <Setter Property="Foreground" Value="{DynamicResource Overlay.Danger}" />
+        </Style>
+    </UserControl.Styles>
+
+    <Border Classes="print"
+            BorderBrush="{DynamicResource Overlay.Border}"
+            BorderThickness="1"
+            CornerRadius="6"
+            Padding="12,10"
+            Margin="0,0,0,10">
+        <StackPanel>
+            <TextBlock Text="NEW PRINT" FontSize="10.5" Foreground="{DynamicResource Overlay.TextMuted}" />
+            <DockPanel Margin="0,6,0,0">
+                <Button x:Name="ChooseButton"
+                        DockPanel.Dock="Right"
+                        Content="Choose file …"
+                        FontSize="11"
+                        Margin="8,0,0,0"
+                        IsEnabled="{Binding CanChoose}"
+                        Click="OnChoose" />
+                <TextBlock Classes="fileName"
+                           Text="{Binding FileName}"
+                           ToolTip.Tip="{Binding FilePath}"
+                           TextTrimming="CharacterEllipsis"
+                           VerticalAlignment="Center" />
+            </DockPanel>
+            <TextBlock Classes="facts"
+                       Text="{Binding Facts}"
+                       TextWrapping="Wrap"
+                       FontFamily="{DynamicResource Overlay.MonoFont}"
+                       Margin="0,4,0,0"
+                       IsVisible="{Binding Facts, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            <TextBlock Classes="status"
+                       Classes.failed="{Binding IsProblem}"
+                       Text="{Binding StatusText}"
+                       TextWrapping="Wrap"
+                       FontSize="11"
+                       Margin="0,6,0,0"
+                       IsVisible="{Binding StatusText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            <TextBlock Classes="note"
+                       Text="{Binding NoteText}"
+                       TextWrapping="Wrap"
+                       FontSize="11"
+                       Margin="0,4,0,0"
+                       Foreground="{DynamicResource Overlay.Warning}"
+                       IsVisible="{Binding NoteText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            <ScrollViewer x:Name="OutputScroller"
+                          MaxHeight="96"
+                          Margin="0,6,0,0"
+                          IsVisible="{Binding Output, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                <SelectableTextBlock x:Name="OutputText"
+                                     Classes="output"
+                                     Text="{Binding Output}"
+                                     TextWrapping="Wrap"
+                                     FontFamily="{DynamicResource Overlay.MonoFont}"
+                                     FontSize="10.5"
+                                     Foreground="{DynamicResource Overlay.TextMuted}" />
+            </ScrollViewer>
+            <TextBlock Classes="spoolBlock"
+                       Text="{Binding BlockText}"
+                       TextWrapping="Wrap"
+                       FontSize="11"
+                       Margin="0,6,0,0"
+                       Foreground="{DynamicResource Overlay.Warning}"
+                       IsVisible="{Binding BlockText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+            <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                <Button Classes="prepare"
+                        Content="Prepare"
+                        FontSize="11"
+                        Margin="0,0,6,0"
+                        Command="{Binding PrepareCommand}"
+                        IsVisible="{Binding CanPrepare}" />
+                <Button Classes="stopPreparing"
+                        Content="Stop preparing"
+                        FontSize="11"
+                        Margin="0,0,6,0"
+                        Command="{Binding StopPreparingCommand}"
+                        IsVisible="{Binding CanStopPreparing}" />
+                <Button Classes="startPrint"
+                        Content="Print …"
+                        FontSize="11"
+                        Margin="0,0,6,0"
+                        Command="{Binding AskCommand}"
+                        IsVisible="{Binding ShowsPrint}"
+                        IsEnabled="{Binding CanPrint}" />
+                <Button Classes="dismiss"
+                        Content="Dismiss"
+                        FontSize="11"
+                        Command="{Binding DismissCommand}"
+                        IsVisible="{Binding CanDismiss}" />
+            </StackPanel>
+
+            <Border Classes="question"
+                    Background="{DynamicResource Overlay.SurfaceRaised}"
+                    BorderBrush="{DynamicResource Overlay.Accent}"
+                    BorderThickness="1"
+                    CornerRadius="6"
+                    Padding="12,8"
+                    Margin="0,8,0,0"
+                    IsVisible="{Binding IsAsking}">
+                <StackPanel>
+                    <TextBlock Classes="questionText" Text="{Binding QuestionText}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                    <TextBlock Classes="questionDetail"
+                               Text="{Binding QuestionDetail}"
+                               TextWrapping="Wrap"
+                               FontSize="11"
+                               Margin="0,4,0,0"
+                               Foreground="{DynamicResource Overlay.TextMuted}" />
+                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                        <Button Classes="confirm"
+                                Theme="{DynamicResource Overlay.PrimaryButton}"
+                                Content="{Binding ConfirmText}"
+                                Command="{Binding ConfirmCommand}" />
+                        <Button Classes="cancel" Content="Cancel" Margin="8,0,0,0" Command="{Binding CancelCommand}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </Border>
+</UserControl>

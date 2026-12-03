@@ -1,0 +1,16 @@
+<UserControl x:Class="Meerkat.Plugins.BambuPrinter.Views.PrinterHeaderView"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             FontSize="11">
+    <DockPanel>
+        <Button DockPanel.Dock="Right"
+                Theme="{DynamicResource Overlay.IconButton}"
+                Content="&#xE713;"
+                ToolTip.Tip="Printer settings"
+                Command="{Binding OpenSettingsCommand}" />
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+            <TextBlock Theme="{DynamicResource Overlay.ColumnHeader}" FontSize="10.5" Text="3D-PRINTER" VerticalAlignment="Center" />
+            <TextBlock Theme="{DynamicResource Overlay.Hint}" Text="{Binding HeaderText, StringFormat=' · {0}'}" />
+        </StackPanel>
+    </DockPanel>
+</UserControl>

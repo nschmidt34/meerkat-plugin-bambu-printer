@@ -1,0 +1,333 @@
+<UserControl x:Class="Meerkat.Plugins.BambuPrinter.Views.PrinterWidgetView"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="using:Meerkat.Plugins.BambuPrinter.Views"
+             xmlns:vm="using:Meerkat.Plugins.BambuPrinter.ViewModels"
+             x:Name="Root"
+             Foreground="{DynamicResource Overlay.Text}"
+             FontSize="12">
+    <UserControl.Resources>
+        <SolidColorBrush x:Key="DangerSurface" Color="#24FF6B6B" />
+        <SolidColorBrush x:Key="WarningSurface" Color="#24F2B84B" />
+
+        <DataTemplate x:Key="CommandButton" DataType="vm:PrinterButtonViewModel">
+            <Button Classes="command"
+                    Classes.selected="{Binding IsSelected}"
+                    Content="{Binding Label}"
+                    Margin="0,0,6,6"
+                    FontSize="11"
+                    IsEnabled="{Binding IsEnabled}"
+                    Command="{Binding #Root.DataContext.RequestCommand}"
+                    CommandParameter="{Binding Command}" />
+        </DataTemplate>
+
+        <!-- Asked next to the buttons that caused it; only one question is ever open. -->
+        <DataTemplate x:Key="Question">
+            <Border Classes="question"
+                    Background="{DynamicResource Overlay.SurfaceRaised}"
+                    BorderBrush="{DynamicResource Overlay.Accent}"
+                    BorderThickness="1"
+                    CornerRadius="6"
+                    Padding="12,8"
+                    Margin="0,2,0,6">
+                <StackPanel>
+                    <TextBlock Classes="questionText" Text="{Binding QuestionText}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                    <TextBlock Classes="questionDetail"
+                               Text="{Binding QuestionDetail}"
+                               TextWrapping="Wrap"
+                               FontSize="11"
+                               Margin="0,4,0,0"
+                               Foreground="{DynamicResource Overlay.TextMuted}" />
+                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                        <Button Classes="confirm"
+                                Theme="{DynamicResource Overlay.PrimaryButton}"
+                                Content="{Binding ConfirmText}"
+                                Command="{Binding ConfirmCommand}" />
+                        <Button Classes="cancel" Content="Cancel" Margin="8,0,0,0" Command="{Binding CancelCommand}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <UserControl.Styles>
+        <Style Selector="Border.card">
+            <Setter Property="BorderBrush" Value="{DynamicResource Overlay.Border}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="Padding" Value="12,10,6,4" />
+            <Setter Property="Margin" Value="0,0,0,10" />
+        </Style>
+        <Style Selector="Button.command.selected">
+            <Setter Property="BorderBrush" Value="{DynamicResource Overlay.Accent}" />
+            <Setter Property="Foreground" Value="{DynamicResource Overlay.Accent}" />
+        </Style>
+        <Style Selector="Ellipse.connection">
+            <Setter Property="Fill" Value="{DynamicResource Overlay.TextMuted}" />
+        </Style>
+        <Style Selector="Ellipse.connection.connected">
+            <Setter Property="Fill" Value="{DynamicResource Overlay.Success}" />
+        </Style>
+        <Style Selector="Ellipse.connection.problem">
+            <Setter Property="Fill" Value="{DynamicResource Overlay.Danger}" />
+        </Style>
+        <Style Selector="TextBlock.state">
+            <Setter Property="Foreground" Value="{DynamicResource Overlay.Text}" />
+        </Style>
+        <Style Selector="TextBlock.state.paused">
+            <Setter Property="Foreground" Value="{DynamicResource Overlay.Warning}" />
+        </Style>
+        <Style Selector="TextBlock.state.failed">
+            <Setter Property="Foreground" Value="{DynamicResource Overlay.Danger}" />
+        </Style>
+        <Style Selector="TextBlock.label">
+            <Setter Property="Foreground" Value="{DynamicResource Overlay.TextMuted}" />
+            <Setter Property="FontSize" Value="10.5" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="TextBlock.value">
+            <Setter Property="FontFamily" Value="{DynamicResource Overlay.MonoFont}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="TextBlock.slot.active">
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+    </UserControl.Styles>
+
+    <StackPanel>
+        <StackPanel Classes="setup" Spacing="8" IsVisible="{Binding !IsConfigured}">
+            <TextBlock Theme="{DynamicResource Overlay.Hint}" Text="{Binding SetupHint}" TextWrapping="Wrap" TextTrimming="None" />
+            <Button Content="Settings" HorizontalAlignment="Left" Command="{Binding OpenSettingsCommand}" />
+        </StackPanel>
+
+        <StackPanel IsVisible="{Binding IsConfigured}">
+            <DockPanel Margin="0,0,0,8" MinHeight="24">
+                <Button Classes="reconnect"
+                        DockPanel.Dock="Right"
+                        Content="Reconnect"
+                        FontSize="11"
+                        Margin="8,0,0,0"
+                        Command="{Binding ReconnectCommand}"
+                        IsVisible="{Binding CanReconnect}" />
+                <Button DockPanel.Dock="Right"
+                        Classes="command refresh"
+                        Content="{Binding RefreshButton.Label}"
+                        FontSize="11"
+                        Margin="8,0,0,0"
+                        IsEnabled="{Binding RefreshButton.IsEnabled}"
+                        Command="{Binding RequestCommand}"
+                        CommandParameter="{Binding RefreshButton.Command}" />
+                <Ellipse DockPanel.Dock="Left"
+                         Classes="connection"
+                         Classes.connected="{Binding IsConnected}"
+                         Classes.problem="{Binding HasConnectionProblem}"
+                         Width="7" Height="7" Margin="1,1,8,0" VerticalAlignment="Center" />
+                <TextBlock Classes="connectionText" Text="{Binding ConnectionText}" TextWrapping="Wrap" VerticalAlignment="Center" />
+            </DockPanel>
+
+            <Border Classes="problem"
+                    Background="{StaticResource DangerSurface}"
+                    CornerRadius="6"
+                    Padding="12,8"
+                    Margin="0,0,0,10"
+                    IsVisible="{Binding HasConnectionProblem}">
+                <StackPanel>
+                    <TextBlock Classes="problemTitle" Text="{Binding ProblemTitle}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding ProblemDetail}" TextWrapping="Wrap" FontSize="11" Margin="0,4,0,0" />
+                    <Button Content="Settings" HorizontalAlignment="Left" Margin="0,8,0,0" Command="{Binding OpenSettingsCommand}" />
+                </StackPanel>
+            </Border>
+
+            <Border Classes="card camera" Padding="6" IsVisible="{Binding Camera.IsShown}">
+                <StackPanel>
+                <Button Classes="cameraToggle"
+                        Content="{Binding Camera.Header}"
+                        Command="{Binding Camera.ToggleCommand}"
+                        FontSize="11"
+                        HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Left"
+                        Background="Transparent"
+                        BorderThickness="0" />
+                <Panel MinHeight="40" Margin="0,4,0,0" IsVisible="{Binding Camera.IsOpen}">
+                    <Image Source="{Binding Camera.Picture}" Stretch="Uniform" MaxHeight="360" />
+                    <TextBlock Classes="cameraStatus"
+                               Text="{Binding Camera.StatusText}"
+                               TextWrapping="Wrap"
+                               FontSize="11"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"
+                               Foreground="{DynamicResource Overlay.TextMuted}"
+                               IsVisible="{Binding Camera.StatusText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                </Panel>
+                </StackPanel>
+            </Border>
+
+            <Border Classes="developerHint"
+                    Background="{StaticResource WarningSurface}"
+                    CornerRadius="6"
+                    Padding="12,8"
+                    Margin="0,0,0,10"
+                    IsVisible="{Binding ShowsDeveloperHint}">
+                <TextBlock TextWrapping="Wrap"
+                           Text="The printer did not accept a command (HMS 0500-0500-0001-0007). Its firmware takes controls from other programs only with Developer Mode on: on the printer's screen, switch on LAN Only mode and then Developer Mode. The access code may change with it." />
+            </Border>
+
+            <views:PrintStartView DataContext="{Binding Print}" IsVisible="{Binding IsAvailable}" />
+
+            <StackPanel Classes="report" IsVisible="{Binding HasReport}">
+                <!-- The job -->
+                <Border Classes="card">
+                    <StackPanel>
+                        <DockPanel Margin="0,0,6,6">
+                            <TextBlock DockPanel.Dock="Right" Classes="value progressText" Text="{Binding ProgressText}" IsVisible="{Binding HasJob}" />
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Classes="state"
+                                           Classes.paused="{Binding IsPrintPaused}"
+                                           Classes.failed="{Binding IsPrintFailed}"
+                                           Text="{Binding StateText}"
+                                           FontSize="13"
+                                           FontWeight="SemiBold" />
+                            </StackPanel>
+                        </DockPanel>
+                        <StackPanel Margin="0,0,6,8" IsVisible="{Binding HasJob}">
+                            <TextBlock Classes="jobName" Text="{Binding JobName}" TextTrimming="CharacterEllipsis" Margin="0,0,0,6" />
+                            <ProgressBar Theme="{DynamicResource Overlay.Meter}" Minimum="0" Maximum="100" Value="{Binding Progress}" Height="4" />
+                        </StackPanel>
+                        <ItemsControl ItemsSource="{Binding JobButtons}" ItemTemplate="{StaticResource CommandButton}" Focusable="False">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                        </ItemsControl>
+                        <ContentControl Margin="0,0,6,0"
+                                        Content="{Binding}"
+                                        ContentTemplate="{StaticResource Question}"
+                                        IsVisible="{Binding QuestionPlace, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static vm:PrinterQuestionPlace.Job}}" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Temperatures, heating and homing -->
+                <Border Classes="card">
+                    <StackPanel>
+                        <Grid ColumnDefinitions="*,*,*" Margin="0,0,6,8">
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Classes="label" Text="NOZZLE" />
+                                <TextBlock Classes="value nozzle" Text="{Binding NozzleText}" FontSize="14" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1">
+                                <TextBlock Classes="label" Text="BED" />
+                                <TextBlock Classes="value bed" Text="{Binding BedText}" FontSize="14" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Classes="label" Text="CHAMBER" />
+                                <TextBlock Classes="value chamber" Text="{Binding ChamberText}" FontSize="14" />
+                            </StackPanel>
+                        </Grid>
+                        <ItemsControl ItemsSource="{Binding MachineButtons}" ItemTemplate="{StaticResource CommandButton}" Focusable="False">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                        </ItemsControl>
+                        <ContentControl Margin="0,0,6,0"
+                                        Content="{Binding}"
+                                        ContentTemplate="{StaticResource Question}"
+                                        IsVisible="{Binding QuestionPlace, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static vm:PrinterQuestionPlace.Machine}}" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Speed, fans and light -->
+                <Border Classes="card">
+                    <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto">
+                        <StackPanel Grid.Row="0" Grid.Column="0" Margin="0,0,14,6" VerticalAlignment="Center">
+                            <TextBlock Classes="label" Text="SPEED" />
+                            <TextBlock Classes="value speed" Text="{Binding SpeedText}" />
+                        </StackPanel>
+                        <ItemsControl Grid.Row="0" Grid.Column="1" ItemsSource="{Binding SpeedButtons}" ItemTemplate="{StaticResource CommandButton}" Focusable="False" VerticalAlignment="Center">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                        </ItemsControl>
+                        <ItemsControl Grid.Row="1" Grid.ColumnSpan="2" ItemsSource="{Binding Fans}" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="vm:PrinterFanViewModel">
+                                    <DockPanel>
+                                        <StackPanel DockPanel.Dock="Left" Width="110" Margin="0,0,8,6" VerticalAlignment="Center">
+                                            <TextBlock Classes="label" Text="{Binding Name}" />
+                                            <TextBlock Classes="value fanSpeed" Text="{Binding Speed}" />
+                                        </StackPanel>
+                                        <ItemsControl ItemsSource="{Binding Buttons}" ItemTemplate="{StaticResource CommandButton}" Focusable="False" VerticalAlignment="Center">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <WrapPanel />
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                        </ItemsControl>
+                                    </DockPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <DockPanel Grid.Row="2" Grid.ColumnSpan="2">
+                            <StackPanel DockPanel.Dock="Left" Width="110" Margin="0,0,8,6" VerticalAlignment="Center">
+                                <TextBlock Classes="label" Text="Chamber light" />
+                                <TextBlock Classes="value light" Text="{Binding LightText}" />
+                            </StackPanel>
+                            <ItemsControl ItemsSource="{Binding LightButtons}" ItemTemplate="{StaticResource CommandButton}" Focusable="False" VerticalAlignment="Center">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                            </ItemsControl>
+                        </DockPanel>
+                        <ContentControl Grid.Row="3" Grid.ColumnSpan="2" Margin="0,0,6,0"
+                                        Content="{Binding}"
+                                        ContentTemplate="{StaticResource Question}"
+                                        IsVisible="{Binding QuestionPlace, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static vm:PrinterQuestionPlace.Tuning}}" />
+                    </Grid>
+                </Border>
+
+                <Border Classes="card filament" IsVisible="{Binding HasFilaments}">
+                    <StackPanel Margin="0,0,6,6">
+                        <TextBlock Classes="label" Text="FILAMENT" Margin="0,0,0,4" />
+                        <ItemsControl ItemsSource="{Binding Filaments}" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="vm:PrinterFilamentViewModel">
+                                    <Grid ColumnDefinitions="18,110,*,Auto" Margin="0,2">
+                                        <Border Grid.Column="0" Width="10" Height="10" CornerRadius="5" HorizontalAlignment="Left"
+                                                BorderThickness="1" BorderBrush="{DynamicResource Overlay.Border}" Background="{Binding Swatch}" />
+                                        <TextBlock Grid.Column="1" Classes="slot" Classes.active="{Binding IsActive}" Text="{Binding Slot}" />
+                                        <TextBlock Grid.Column="2" Classes="slot" Classes.active="{Binding IsActive}" TextTrimming="CharacterEllipsis">
+                                            <Run Text="{Binding Material, Mode=OneWay}" />
+                                            <Run Text="{Binding IsActive, Mode=OneWay, Converter={x:Static views:ActiveText.Instance}}" Foreground="{DynamicResource Overlay.Success}" />
+                                        </TextBlock>
+                                        <TextBlock Grid.Column="3" Classes="value" Text="{Binding Remaining}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <Border Classes="card codes" IsVisible="{Binding HasErrorCodes}">
+                    <StackPanel Margin="0,0,6,6">
+                        <TextBlock Classes="label" Text="ERRORS REPORTED BY THE PRINTER" Margin="0,0,0,4" />
+                        <ItemsControl ItemsSource="{Binding ErrorCodes}" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <SelectableTextBlock Classes="code" Text="{Binding}" FontFamily="{DynamicResource Overlay.MonoFont}" Foreground="{DynamicResource Overlay.Danger}" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <views:PrinterTerminalView />
+        </StackPanel>
+    </StackPanel>
+</UserControl>

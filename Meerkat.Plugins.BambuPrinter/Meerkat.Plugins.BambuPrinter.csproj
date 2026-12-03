@@ -1,0 +1,59 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Version>1.0.0</Version>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+
+    <!--
+      Meerkat approves a plugin together with exactly these files, and asks again after any change. So the
+      same sources have to give the same bytes: nothing about the commit or the folders of the build.
+    -->
+    <Deterministic>true</Deterministic>
+    <DebugType>none</DebugType>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <GenerateRuntimeConfigurationFiles>false</GenerateRuntimeConfigurationFiles>
+
+    <!-- Where InstallPlugin puts the folder of the plugin: the user's plugins folder unless said otherwise. -->
+    <DataHome>$(XDG_DATA_HOME)</DataHome>
+    <DataHome Condition="'$(DataHome)' == ''">$(HOME)/.local/share</DataHome>
+    <PluginsDirectory Condition="'$(PluginsDirectory)' == ''">$(DataHome)/Meerkat/plugins</PluginsDirectory>
+  </PropertyGroup>
+
+  <!-- Meerkat brings the contracts, Avalonia, the toolkit and the container itself: built against, not copied. -->
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="$(AvaloniaVersion)" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageReference Include="MQTTnet" Version="5.2.0.1603" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="$(MeerkatRoot)linux/src/Meerkat.Abstractions/Meerkat.Abstractions.csproj" Private="false" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Meerkat.Plugins.BambuPrinter.Tests" />
+  </ItemGroup>
+
+  <Target Name="NeedMeerkatSource" BeforeTargets="CollectPackageReferences;ResolveProjectReferences"
+          Condition="!Exists('$(MeerkatRoot)linux/src/Meerkat.Abstractions/Meerkat.Abstractions.csproj')">
+    <Error Text="There is no source of Meerkat with the Linux app at $(MeerkatRoot). Set MeerkatSource; see README.md." />
+  </Target>
+
+  <!-- Next to the plugin goes this assembly and MQTTnet. -->
+  <Target Name="KeepOnlyOwnFiles" AfterTargets="ResolveAssemblyReferences">
+    <ItemGroup>
+      <ReferenceCopyLocalPaths Remove="@(ReferenceCopyLocalPaths)" Condition="'%(ReferenceCopyLocalPaths.NuGetPackageId)' != 'MQTTnet'" />
+    </ItemGroup>
+  </Target>
+
+  <!-- dotnet build -c Release -t:InstallPlugin -->
+  <Target Name="InstallPlugin" DependsOnTargets="Build">
+    <PropertyGroup>
+      <PluginFolder>$([MSBuild]::EnsureTrailingSlash('$(PluginsDirectory)'))$(AssemblyName)/</PluginFolder>
+    </PropertyGroup>
+    <ItemGroup>
+      <PluginFile Include="$(OutDir)**/*" />
+    </ItemGroup>
+    <RemoveDir Directories="$(PluginFolder)" />
+    <Copy SourceFiles="@(PluginFile)" DestinationFiles="@(PluginFile->'$(PluginFolder)%(RecursiveDir)%(Filename)%(Extension)')" />
+    <Message Importance="high" Text="$(AssemblyName) is in $(PluginFolder)" />
+  </Target>
+</Project>
