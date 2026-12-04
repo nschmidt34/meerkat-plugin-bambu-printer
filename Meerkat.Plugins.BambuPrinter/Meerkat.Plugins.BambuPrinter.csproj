@@ -3,10 +3,7 @@
     <Version>1.0.0</Version>
     <EnableDynamicLoading>true</EnableDynamicLoading>
 
-    <!--
-      Meerkat approves a plugin together with exactly these files, and asks again after any change. So the
-      same sources have to give the same bytes: nothing about the commit or the folders of the build.
-    -->
+    <!-- The same sources have to give the same bytes: nothing about the commit or the folders of the build. -->
     <Deterministic>true</Deterministic>
     <DebugType>none</DebugType>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
