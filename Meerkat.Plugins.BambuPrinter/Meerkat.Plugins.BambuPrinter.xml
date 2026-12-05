@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Plugin xmlns="https://dominique-boerner.github.io/meerkat/registry/1">
+  <Id>Meerkat.Plugins.BambuPrinter</Id>
+  <Name>3D-Printer</Name>
+  <Author>Nikolaj Schmidt</Author>
+  <Description>Watches a Bambu Lab printer in LAN mode: state, temperatures, filament and camera. Pauses, stops and preheats, and starts sliced files through a program of your own.</Description>
+  <Repository>https://github.com/nschmidt34/meerkat-plugin-bambu-printer</Repository>
+  <Platforms>
+    <Platform>linux</Platform>
+  </Platforms>
+  <Contracts>2</Contracts>
+</Plugin>

@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Version>1.0.0</Version>
+    <Version>1.1.0</Version>
     <EnableDynamicLoading>true</EnableDynamicLoading>
 
     <!-- The same sources have to give the same bytes: nothing about the commit or the folders of the build. -->
@@ -11,27 +11,37 @@
     <GenerateRuntimeConfigurationFiles>false</GenerateRuntimeConfigurationFiles>
 
     <!-- Where InstallPlugin puts the folder of the plugin: the user's plugins folder unless said otherwise. -->
-    <DataHome>$(XDG_DATA_HOME)</DataHome>
+    <DataHome Condition="'$(OS)' == 'Windows_NT'">$(LOCALAPPDATA)</DataHome>
+    <DataHome Condition="'$(DataHome)' == ''">$(XDG_DATA_HOME)</DataHome>
     <DataHome Condition="'$(DataHome)' == ''">$(HOME)/.local/share</DataHome>
     <PluginsDirectory Condition="'$(PluginsDirectory)' == ''">$(DataHome)/Meerkat/plugins</PluginsDirectory>
   </PropertyGroup>
 
   <!-- Meerkat brings the contracts, Avalonia, the toolkit and the container itself: built against, not copied. -->
   <ItemGroup>
-    <PackageReference Include="Avalonia" Version="$(AvaloniaVersion)" />
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
     <PackageReference Include="MQTTnet" Version="5.2.0.1603" />
   </ItemGroup>
-  <ItemGroup>
-    <ProjectReference Include="$(MeerkatRoot)linux/src/Meerkat.Abstractions/Meerkat.Abstractions.csproj" Private="false" />
+  <ItemGroup Condition="'$(MeerkatSource)' == ''">
+    <PackageReference Include="DominiqueBoerner.Meerkat.Abstractions" Version="$(ContractsVersion)" ExcludeAssets="runtime" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(MeerkatSource)' != ''">
+    <ProjectReference Include="$(MeerkatRoot)src/Meerkat.Abstractions/Meerkat.Abstractions.csproj" Private="false" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Meerkat.Plugins.BambuPrinter.Tests" />
   </ItemGroup>
 
+  <!-- What the plugin says about itself. Meerkat reads it from the folder of the plugin. -->
+  <ItemGroup>
+    <None Update="Meerkat.Plugins.BambuPrinter.xml" CopyToOutputDirectory="PreserveNewest" />
+    <!-- The licences go wherever the assembly goes, so also into the zip of a release. -->
+    <None Include="../LICENSE;../THIRD-PARTY-NOTICES.md" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
   <Target Name="NeedMeerkatSource" BeforeTargets="CollectPackageReferences;ResolveProjectReferences"
-          Condition="!Exists('$(MeerkatRoot)linux/src/Meerkat.Abstractions/Meerkat.Abstractions.csproj')">
-    <Error Text="There is no source of Meerkat with the Linux app at $(MeerkatRoot). Set MeerkatSource; see README.md." />
+          Condition="'$(MeerkatSource)' != '' And !Exists('$(MeerkatRoot)src/Meerkat.Abstractions/Meerkat.Abstractions.csproj')">
+    <Error Text="There is no source of Meerkat with the contracts 2.x at $(MeerkatRoot). Set MeerkatSource to one, or leave it empty to use the packages from nuget.org." />
   </Target>
 
   <!-- Next to the plugin goes this assembly and MQTTnet. -->

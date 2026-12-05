@@ -15,8 +15,13 @@
     <PackageReference Include="xunit" Version="2.9.3" />
     <PackageReference Include="xunit.runner.visualstudio" Version="4.0.1" />
   </ItemGroup>
+  <ItemGroup Condition="'$(MeerkatSource)' == ''">
+    <PackageReference Include="DominiqueBoerner.Meerkat.Abstractions" Version="$(ContractsVersion)" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(MeerkatSource)' != ''">
+    <ProjectReference Include="$(MeerkatRoot)src/Meerkat.Abstractions/Meerkat.Abstractions.csproj" />
+  </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="$(MeerkatRoot)linux/src/Meerkat.Abstractions/Meerkat.Abstractions.csproj" />
     <ProjectReference Include="../../Meerkat.Plugins.BambuPrinter/Meerkat.Plugins.BambuPrinter.csproj" />
   </ItemGroup>
 </Project>

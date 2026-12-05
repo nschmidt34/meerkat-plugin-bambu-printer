@@ -9,12 +9,15 @@
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
     <AnalysisLevel>latest</AnalysisLevel>
 
-    <!-- What the Linux app of Meerkat brings; the plugin is built against the same versions. -->
+    <!-- What Meerkat brings; the plugin is built against the same versions. -->
     <AvaloniaVersion>12.2.1</AvaloniaVersion>
+    <ContractsVersion>2.0.0</ContractsVersion>
     <AvaloniaUseCompiledBindingsByDefault>false</AvaloniaUseCompiledBindingsByDefault>
 
-    <!-- A source tree of Meerkat with the Linux app: the plugin is built against the contracts in it. -->
-    <MeerkatSource Condition="'$(MeerkatSource)' == ''">$(MSBuildThisFileDirectory)../meerkat</MeerkatSource>
-    <MeerkatRoot>$([MSBuild]::EnsureTrailingSlash('$(MeerkatSource)'))</MeerkatRoot>
+    <!--
+      Left empty, the contracts are the packages of Meerkat on nuget.org. Set MeerkatSource to a source tree
+      of Meerkat to build against the contracts in that tree instead.
+    -->
+    <MeerkatRoot Condition="'$(MeerkatSource)' != ''">$([MSBuild]::EnsureTrailingSlash('$(MeerkatSource)'))</MeerkatRoot>
   </PropertyGroup>
 </Project>

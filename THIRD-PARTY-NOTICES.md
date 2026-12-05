@@ -5,6 +5,8 @@
 Parts of this repository are derived from Meerkat, <https://github.com/dominique-boerner/meerkat>, and its
 Linux draft:
 
+- `.github/workflows/release.yml`: the release workflow of Meerkat's plugin template, with the path of the
+  project changed
 - `.editorconfig`: Meerkat's, with the line ending changed
 - `Directory.Build.props`: in part
 - `Meerkat.Plugins.BambuPrinter/Meerkat.Plugins.BambuPrinter.csproj`: follows Meerkat's plugin template
@@ -48,6 +50,7 @@ Referenced by the project files; none of their code is in this repository. Insta
 
 | Package | Version | License | Copyright holder |
 |---|---|---|---|
+| DominiqueBoerner.Meerkat.Abstractions | 2.0.0 | MIT | Meerkat contributors |
 | Avalonia, Avalonia.Headless, Avalonia.Skia | 12.2.1 | MIT | The AvaloniaUI Project |
 | CommunityToolkit.Mvvm | 8.4.2 | MIT | .NET Foundation and Contributors |
 | MQTTnet, MQTTnet.Server | 5.2.0.1603 | MIT | .NET Foundation and Contributors |
@@ -58,6 +61,11 @@ Referenced by the project files; none of their code is in this repository. Insta
 
 Avalonia.Headless, Avalonia.Skia, MQTTnet.Server, Microsoft.Extensions.DependencyInjection,
 Microsoft.NET.Test.Sdk and the xunit packages are used by the tests only.
+
+## MQTTnet
+
+The zip of a release carries `MQTTnet.dll` unchanged. MQTTnet is Copyright (c) .NET Foundation and Contributors and
+under the MIT License: the permission notice and disclaimer are word for word those printed under *Meerkat* above.
 
 ## Names
 

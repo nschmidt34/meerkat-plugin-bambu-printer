@@ -1,12 +1,14 @@
 # Notes for coding assistants
 
-This project is a plugin for [Meerkat](https://github.com/dominique-boerner/meerkat) on Linux. Meerkat
-loads the assembly from its plugins folder; every public class in it that implements `IOverlayWidget`
-becomes a widget. The contracts come from the source tree of Meerkat named by `MeerkatSource`; for now
-that is the branch `pr/10-machine-menu-entries-v2` of https://github.com/nschmidt34/meerkat (draft pull
-requests #50 and #60 of the upstream repository, not merged). Read its types instead of guessing them,
-and `docs/building-widgets.md` there for how they are meant to be used. See [README.md](README.md) for
-building and installing, and for the interface of the print program.
+This project is a plugin for [Meerkat](https://github.com/dominique-boerner/meerkat) 2.x. It was tried on
+Linux only: claim no other system without having run it there. Meerkat loads the assembly from its plugins
+folder; every public class in it that implements `IOverlayWidget` becomes a widget. The contracts come as
+the packages `DominiqueBoerner.Meerkat.*` from nuget.org, or from the source tree named by `MeerkatSource`;
+read their types instead of guessing them, and `docs/building-widgets.md` of Meerkat for how they are meant
+to be used. See [README.md](README.md) for building and installing. For the interface of the print program,
+see there too. `Meerkat.Plugins.BambuPrinter/Meerkat.Plugins.BambuPrinter.xml` is what the plugin says about
+itself and its entry in the registry of Meerkat: keep it true. `Version` in the project is what a release
+tag `v…` has to name, see `.github/workflows/release.yml`.
 
 ## Commands
 

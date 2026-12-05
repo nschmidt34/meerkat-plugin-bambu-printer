@@ -61,15 +61,12 @@ the clipboard.
 
 ## Requirements
 
-Linux only. **There is no Windows view**: the plugin is written for the Linux app of Meerkat (Avalonia)
-and does not load in the Windows app.
-
-- A Meerkat build that contains the draft pull requests
-  [dominique-boerner/meerkat#50](https://github.com/dominique-boerner/meerkat/pull/50) (Linux app) and
-  [#60](https://github.com/dominique-boerner/meerkat/pull/60) (actions for a machine, contracts 1.6).
-  Neither is merged or part of any release. The contracts are not on nuget.org: the plugin is built
-  against the source tree. This plugin uses nothing newer than contracts 1.4, but a Meerkat whose
-  contracts are older than those it was built against refuses it.
+- **Meerkat 2.0.0 or later** (widget contracts 2.x); an earlier Meerkat does not load this plugin. The downloads of
+  Meerkat are for Windows; on Linux it is built from source, see [Install](#install).
+- **Linux only, as far as it was tried.** From reading the code, nothing in the plugin itself is tied to Linux (MQTT
+  with TLS and the camera are plain .NET; the file dialog, the clipboard and the secret store come from Avalonia
+  and Meerkat; the print program is started without a shell, so on Windows it would have to be something that
+  starts that way). It was never built into or run in Meerkat on Windows, so it is listed for Linux only.
 - The .NET 10 SDK (building Meerkat itself asks for 10.0.404 or later) and `git`.
 - On this computer: `secret-tool` (package `libsecret-tools` on Ubuntu) with a keyring that offers the
   Secret Service, a desktop that can show a file dialog, and what Meerkat itself needs. For starting
@@ -81,39 +78,37 @@ Nothing has to be installed on other machines for the plugin itself.
 
 ## Build
 
-From a clean clone, with both trees side by side:
+The contracts of Meerkat come as packages from nuget.org, so this repository is all it takes:
 
 ```sh
-git clone --branch pr/10-machine-menu-entries-v2 https://github.com/nschmidt34/meerkat.git
-git clone https://github.com/nschmidt34/meerkat-plugin-bambu-printer.git meerkat-plugin-bambu-printer
+git clone https://github.com/nschmidt34/meerkat-plugin-bambu-printer.git
 cd meerkat-plugin-bambu-printer
 dotnet test Meerkat.Plugins.BambuPrinter.slnx -c Release
 ```
 
-It was built against commit `c55bc43` of that branch. The branch may be rebased, or disappear once the
-pull requests are merged or closed.
-
-A folder `meerkat` next to this repository is used by default. For a Meerkat tree elsewhere, give
-`-p:MeerkatSource=/path/to/meerkat`, or put a file `Local.props` next to this one (kept out of git):
+To build against a source tree of Meerkat instead, give `-p:MeerkatSource=/full/path/to/meerkat`, or put a file
+`Local.props` next to this README (kept out of git):
 
 ```xml
 <Project>
   <PropertyGroup>
-    <MeerkatSource>/path/to/meerkat</MeerkatSource>
+    <MeerkatSource>/full/path/to/meerkat</MeerkatSource>
   </PropertyGroup>
 </Project>
 ```
 
 ## Install
 
-First get Meerkat itself from that tree, if you do not run such a build already (see "Requirements"):
+Meerkat itself, if you do not run it yet (the SDK it asks for is 10.0.404 or later):
 
 ```sh
-../meerkat/linux/publish.sh
-../meerkat/linux/artifacts/publish/linux-x64/install.sh
+git clone --branch v2.0.0 https://github.com/dominique-boerner/meerkat.git
+dotnet publish meerkat/src/Meerkat.App -c Release -o ~/meerkat-app
+~/meerkat-app/Meerkat
 ```
 
-Then quit Meerkat, install the plugin and start Meerkat again:
+Then quit Meerkat (its tray menu, or `~/meerkat-app/Meerkat quit`), install the plugin from the folder of this
+repository, and start Meerkat again:
 
 ```sh
 dotnet build Meerkat.Plugins.BambuPrinter/Meerkat.Plugins.BambuPrinter.csproj -c Release -t:InstallPlugin
@@ -123,15 +118,14 @@ This replaces the folder `~/.local/share/Meerkat/plugins/Meerkat.Plugins.BambuPr
 `$XDG_DATA_HOME` where that is set, or in `-p:PluginsDirectory=…`) with the plugin's assembly and
 `MQTTnet.dll`.
 
-**No approval step.** Meerkat loads plugins from that folder **without asking**. The *General* page of the
-settings lists the plugins that were found and says why one does not work.
+**No approval step.** Meerkat loads plugins from that folder **without asking**. The *Plugins* page of the
+settings lists the plugins that were found, says why one does not work, and can switch one off or remove it.
 
 Plugins run inside Meerkat with all your rights, and the secret store does not separate plugins from each
 other. Install only what you trust.
 
-**KDE on Wayland:** without the draft pull request
-[#55](https://github.com/dominique-boerner/meerkat/pull/55) the file dialog of *Choose file …* can open
-behind the panel.
+**KDE on Wayland:** with Meerkat 2.0.0 the file dialog of *Choose file …* may open behind the panel (see
+[pull request #55](https://github.com/dominique-boerner/meerkat/pull/55)).
 
 ## Using it
 
@@ -267,15 +261,22 @@ printer shows the job, *Stop* ends it.
 
 ## What is tested and what is not
 
+**Since the move to Meerkat 2.0.0** only this was done: the automated tests, against the packages of nuget.org
+and against the source of Meerkat, and a trial on a virtual X server (Xvfb with openbox, not a real desktop):
+the plugin, packed as a release packs it, was loaded by Meerkat built from the tag `v2.0.0` with an empty home
+folder, was listed as active on the *Plugins* page and showed its tab. Nothing was set up there: no real
+machine, printer or program was reached. It was never built into or run in Meerkat on Windows. **Any real use
+described below was before the move**, with a build against the draft pull requests that led to Meerkat's Linux
+app.
+
 - **Automated tests** use stand-ins: a made-up printer (fake connection, camera, print program, settings
   and keyring), an MQTT broker and a camera inside the test process on the loopback address with
   throw-away certificates, small shell scripts for the program runner, made-up `.3mf` files, and Avalonia
   without a display. They reach no printer.
-- **Real use**: on one computer with KDE Plasma on Wayland, with a private Meerkat build that contains
-  more than the branch named above (not with the public branch itself), and a real Bambu Lab P1S: the
-  status display and the camera picture worked, and one test print was started from Meerkat from the
-  external spool, through a print program that is not part of this repository. Pause, Resume and Stop were
-  confirmed at the printer.
+- **Real use**: on one computer with KDE Plasma on Wayland, with a private build of that draft with further
+  changes, and a real Bambu Lab P1S: the status display and the camera picture worked, and one test print
+  was started from Meerkat from the external spool, through a print program that is not part of this
+  repository. Pause, Resume and Stop were confirmed at the printer.
 - **Never tried on real hardware**: any other printer model; a print from the AMS; speed, fans, chamber
   light, preheating, heaters off and homing; the failure paths (changed certificate, refused access
   code, failed or unconfirmed starts); firmware versions other than the one on that printer.
