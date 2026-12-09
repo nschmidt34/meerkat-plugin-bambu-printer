@@ -270,7 +270,7 @@ and against the source of Meerkat, and a trial on a virtual X server (Xvfb with 
 the plugin, packed as a release packs it, was loaded by Meerkat built from the tag `v2.0.0` with an empty home
 folder, was listed as active on the *Plugins* page and showed its tab. Nothing was set up there: no real
 machine, printer or program was reached. The automated tests were also run on Windows (against the packages
-and against the source of Meerkat), but the plugin was never built into or run in Meerkat on Windows. **Any real use
+and against the source of Meerkat), and the plugin, built from this source, was loaded by Meerkat 2.7.0 on Windows and showed its tab; no printer was set up or reached there. **Any real use
 described below was before the move**, with a build against the draft pull requests that led to Meerkat's Linux
 app.
 
