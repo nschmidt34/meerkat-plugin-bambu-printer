@@ -63,14 +63,16 @@ the clipboard.
 
 - **Meerkat 2.0.0 or later** (widget contracts 2.x); an earlier Meerkat does not load this plugin. The downloads of
   Meerkat are for Windows; on Linux it is built from source, see [Install](#install).
-- **Linux only, as far as it was tried.** From reading the code, nothing in the plugin itself is tied to Linux (MQTT
-  with TLS and the camera are plain .NET; the file dialog, the clipboard and the secret store come from Avalonia
-  and Meerkat; the print program is started without a shell, so on Windows it would have to be something that
-  starts that way). It was never built into or run in Meerkat on Windows, so it is listed for Linux only.
+- **Linux and Windows, from the same code.** MQTT with TLS and the camera are plain .NET; the file dialog, the
+  clipboard and the secret store come from Avalonia and Meerkat. Where the two systems differ, the text says so:
+  the folder of the plugins, and what counts as a print program (on Windows an `.exe` or `.com` file, see
+  [Starting a print](#starting-a-print)). The automated tests run on both. The plugin was loaded by Meerkat on
+  Linux only, never by Meerkat on Windows, so its entry in `Meerkat.Plugins.BambuPrinter.xml` still names Linux only.
 - The .NET 10 SDK (building Meerkat itself asks for 10.0.404 or later) and `git`.
 - On this computer: `secret-tool` (package `libsecret-tools` on Ubuntu) with a keyring that offers the
   Secret Service, a desktop that can show a file dialog, and what Meerkat itself needs. For starting
-  prints, your print program and whatever it needs. The tests run small `/bin/sh` scripts.
+  prints, your print program and whatever it needs. The tests run a small program of their own
+  (`tests/Meerkat.Plugins.BambuPrinter.TestTool`), the same on both systems.
 - The printer: in LAN mode, reachable on ports 8883 and 6000; its address, serial number and access code
   (shown on its screen); Developer Mode for the controls.
 
@@ -116,7 +118,7 @@ dotnet build Meerkat.Plugins.BambuPrinter/Meerkat.Plugins.BambuPrinter.csproj -c
 
 This replaces the folder `~/.local/share/Meerkat/plugins/Meerkat.Plugins.BambuPrinter` (below
 `$XDG_DATA_HOME` where that is set, or in `-p:PluginsDirectory=…`) with the plugin's assembly and
-`MQTTnet.dll`.
+`MQTTnet.dll`. On Windows the folder is `%LocalAppData%\Meerkat\plugins\Meerkat.Plugins.BambuPrinter`.
 
 **No approval step.** Meerkat loads plugins from that folder **without asking**. The *Plugins* page of the
 settings lists the plugins that were found, says why one does not work, and can switch one off or remove it.
@@ -186,8 +188,10 @@ refuse everything it does not expect.
 
 *How it is run*
 
-- `PROGRAM` is the setting *Program that starts prints*: a full path, or one beginning with `~/`, of an
-  executable file. It is run directly, without a shell, so a script needs its `#!` line.
+- `PROGRAM` is the setting *Program that starts prints*: a full path, or one beginning with `~/` (on
+  Windows also `~\`), of an executable file. It is run directly, without a shell. On Linux a script needs its
+  `#!` line. On Windows it has to be an `.exe` or `.com` file, whose ending may be left out; a script such as
+  `.cmd`, `.bat` or `.ps1` is not taken, as `cmd.exe` would read its arguments once more, which is a shell.
 - `FILE` is the full path of a sliced `.3mf` file that holds `Metadata/plate_1.gcode` and is at most 1 GB. The file *name*
   holds no quotes, backslash, backtick, `$` or control characters; such files are refused. The folders in
   the path are not checked and may hold blanks or anything else, so quote it.
@@ -265,13 +269,14 @@ printer shows the job, *Stop* ends it.
 and against the source of Meerkat, and a trial on a virtual X server (Xvfb with openbox, not a real desktop):
 the plugin, packed as a release packs it, was loaded by Meerkat built from the tag `v2.0.0` with an empty home
 folder, was listed as active on the *Plugins* page and showed its tab. Nothing was set up there: no real
-machine, printer or program was reached. It was never built into or run in Meerkat on Windows. **Any real use
+machine, printer or program was reached. The automated tests were also run on Windows (against the packages
+and against the source of Meerkat), but the plugin was never built into or run in Meerkat on Windows. **Any real use
 described below was before the move**, with a build against the draft pull requests that led to Meerkat's Linux
 app.
 
 - **Automated tests** use stand-ins: a made-up printer (fake connection, camera, print program, settings
   and keyring), an MQTT broker and a camera inside the test process on the loopback address with
-  throw-away certificates, small shell scripts for the program runner, made-up `.3mf` files, and Avalonia
+  throw-away certificates, a small stand-in program for the program runner, made-up `.3mf` files, and Avalonia
   without a display. They reach no printer.
 - **Real use**: on one computer with KDE Plasma on Wayland, with a private build of that draft with further
   changes, and a real Bambu Lab P1S: the status display and the camera picture worked, and one test print

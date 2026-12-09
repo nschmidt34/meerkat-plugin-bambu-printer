@@ -39,18 +39,23 @@ internal sealed class TempFolder : IDisposable
         return path;
     }
 
-    /// <summary>A shell script that can be run.</summary>
-    public string Script(string name, string body)
+    /// <summary>A program that can be run, named as a program of the user is; the same on every system.</summary>
+    public string Program(string name) => TestTool.CopyTo(Path, name);
+
+    public void Dispose()
     {
-        var path = File(name);
-        System.IO.File.WriteAllText(path, "#!/bin/sh\n" + body.ReplaceLineEndings("\n") + "\n");
-        if (!OperatingSystem.IsWindows())
+        // Windows keeps the file of a program that is just ending, or that was ended by force, for a moment.
+        for (var attempt = 1; ; attempt++)
         {
-            System.IO.File.SetUnixFileMode(path, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+            try
+            {
+                Directory.Delete(Path, recursive: true);
+                return;
+            }
+            catch (Exception exception) when (attempt < 50 && exception is IOException or UnauthorizedAccessException)
+            {
+                Thread.Sleep(100);
+            }
         }
-
-        return path;
     }
-
-    public void Dispose() => Directory.Delete(Path, recursive: true);
 }

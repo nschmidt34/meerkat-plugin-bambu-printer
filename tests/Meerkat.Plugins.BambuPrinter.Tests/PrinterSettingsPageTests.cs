@@ -126,6 +126,16 @@ public class PrinterSettingsPageTests
     });
 
     [Fact]
+    public Task TheExampleOfTheProgramIsOneOfTheSystemTheWidgetRunsOn() => Headless.Run(() =>
+    {
+        var (_, _, view) = Show(new Setup());
+
+        Assert.Equal(
+            OperatingSystem.IsWindows() ? @"~\bin\print-file.exe" : "~/bin/print-file",
+            view.FindControl<TextBox>("ProgramBox")!.PlaceholderText);
+    });
+
+    [Fact]
     public Task RemovingThePrinterForgetsItsCode() => Headless.Run(async () =>
     {
         var setup = new Setup();
@@ -144,7 +154,7 @@ public class PrinterSettingsPageTests
     public Task ThePrintProgramIsStoredOnlyWhenBothFieldsCanWork_WithoutReconnecting() => Headless.Run(async () =>
     {
         using var folder = new TempFolder();
-        var program = folder.Script("print-file", "true");
+        var program = folder.Program("print-file");
         var setup = new Setup();
         var first = await setup.ConnectAsync();
         var (window, page, view) = Show(setup);

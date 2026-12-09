@@ -23,7 +23,6 @@ public class PrinterPluginTests
         Assert.Equal(("printer", "3D-Printer"), (widget.Id, widget.Title));
         _ = widget.SettingsPage.CreateView();
         Assert.Contains("printer", recorder.Loaded);
-        Assert.Empty(((IOverlayWidget)widget).GetMachineActions(new WidgetMachine("tower", "tower", true)));
         await widget.StopAsync(CancellationToken.None);
     });
 

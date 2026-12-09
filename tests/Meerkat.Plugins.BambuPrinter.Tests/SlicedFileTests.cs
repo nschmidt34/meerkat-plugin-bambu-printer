@@ -71,6 +71,8 @@ public sealed class SlicedFileTests : IDisposable
     [InlineData("a$(reboot).3mf")]
     [InlineData("a`b`.3mf")]
     [InlineData("two\nlines.3mf")]
+    [InlineData("a\"b.3mf")]
     public void ANameThatACommandLineCouldTakeApartIsRefused(string name) =>
-        Assert.Contains("Rename the file", Assert.Throws<SlicedFileException>(() => SlicedFile.Read(_folder.Sliced(name))).Message);
+        // The name is looked at before the file is opened: some of these cannot be the name of a file on Windows.
+        Assert.Contains("Rename the file", Assert.Throws<SlicedFileException>(() => SlicedFile.Read(_folder.File(name))).Message);
 }
