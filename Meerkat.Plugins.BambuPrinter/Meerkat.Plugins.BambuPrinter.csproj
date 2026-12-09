@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Version>1.1.0</Version>
+    <Version>1.2.0</Version>
     <EnableDynamicLoading>true</EnableDynamicLoading>
 
     <!-- The same sources have to give the same bytes: nothing about the commit or the folders of the build. -->
