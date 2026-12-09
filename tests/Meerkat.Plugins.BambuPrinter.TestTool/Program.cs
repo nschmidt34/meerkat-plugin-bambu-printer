@@ -43,14 +43,15 @@ switch (args.FirstOrDefault())
         Console.Out.Write("done\n");
         break;
     case "begin":
-        // Says that it has begun, then waits for a program it started, which touches a file after a while.
-        Console.Out.Write("begun\n");
-        Console.Out.Flush();
+        // Starts a program that touches a file after a while, says that it has begun, and waits for it. The
+        // program is started first: a test that ends this one as soon as it has begun must find it in the tree.
         using (var child = Process.Start(new ProcessStartInfo(Environment.ProcessPath!, ["touch-later", args[1]])
         {
             UseShellExecute = false,
         }))
         {
+            Console.Out.Write("begun\n");
+            Console.Out.Flush();
             child!.WaitForExit();
         }
 
