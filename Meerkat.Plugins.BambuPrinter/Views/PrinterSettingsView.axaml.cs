@@ -13,6 +13,11 @@ public partial class PrinterSettingsView : UserControl
     public PrinterSettingsView()
     {
         InitializeComponent();
+        if (OperatingSystem.IsWindows())
+        {
+            ProgramBox.PlaceholderText = @"~\bin\print-file.exe";
+        }
+
         DataContextChanged += (_, _) => Follow(DataContext as PrinterSettingsPageViewModel);
     }
 

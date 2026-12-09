@@ -20,7 +20,7 @@ public sealed class PrintStartTests : IDisposable
     private Setup NewSetup()
     {
         var setup = new Setup();
-        setup.Source.UpdateProgram(_folder.Script("print-file", "exit 1"), Argument);
+        setup.Source.UpdateProgram(_folder.Program("print-file"), Argument);
         return setup;
     }
 
@@ -84,7 +84,7 @@ public sealed class PrintStartTests : IDisposable
     public Task AProgramWithoutAStartArgumentIsNotUsed() => Headless.Run(async () =>
     {
         var setup = new Setup();
-        setup.Source.UpdateProgram(_folder.Script("print-file", "true"), string.Empty);
+        setup.Source.UpdateProgram(_folder.Program("print-file"), string.Empty);
         await setup.ReportAsync("IDLE");
 
         Assert.False(setup.ViewModel.Print.IsAvailable);
@@ -104,7 +104,7 @@ public sealed class PrintStartTests : IDisposable
 
         Assert.Equal("bracket_v3.3mf", window.Classed<TextBlock>("fileName").Text);
         Assert.Equal("1 h 25 min · 25.3 g · PLA", window.Classed<TextBlock>("facts").Text);
-        Assert.StartsWith("Prepare runs print-file without starting", window.Classed<TextBlock>("status").Text);
+        Assert.StartsWith($"Prepare runs print-file{TestTool.Extension} without starting", window.Classed<TextBlock>("status").Text);
         Assert.Empty(window.Buttons("Print …"));
         Assert.Empty(setup.Program.Runs);
         Assert.Empty(session.Commands);
@@ -401,7 +401,7 @@ public sealed class PrintStartTests : IDisposable
     {
         var (setup, session, _) = await PreparedAsync();
 
-        setup.Source.UpdateProgram(_folder.Script("other-program", "true"), Argument);
+        setup.Source.UpdateProgram(_folder.Program("other-program"), Argument);
         Headless.Settle();
 
         Assert.Equal(PrintPhase.Chosen, setup.ViewModel.Print.Phase);

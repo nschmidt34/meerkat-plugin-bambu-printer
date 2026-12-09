@@ -23,5 +23,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../Meerkat.Plugins.BambuPrinter/Meerkat.Plugins.BambuPrinter.csproj" />
+    <!-- The stand-in program that the tests of the print program run; built next to the tests. -->
+    <ProjectReference Include="../Meerkat.Plugins.BambuPrinter.TestTool/Meerkat.Plugins.BambuPrinter.TestTool.csproj" />
   </ItemGroup>
 </Project>

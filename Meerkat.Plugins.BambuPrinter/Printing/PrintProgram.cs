@@ -21,18 +21,33 @@ public sealed class PrintProgramException(string message, Exception? inner = nul
 
 public static class PrintProgramPath
 {
-    /// <summary>"~/" stands for the home folder, as there is no shell to say so.</summary>
-    public static string Expand(string path) => path.StartsWith("~/", StringComparison.Ordinal)
-        ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), path[2..])
-        : path;
+    // On Windows a program is what ends in one of these. A script ("print-file.cmd") is started by cmd.exe,
+    // which reads the arguments once more: that is a shell, and the program is never run through one.
+    private static readonly string[] WindowsProgramEndings = [".exe", ".com"];
+
+    /// <summary>
+    /// "~/" stands for the home folder, as there is no shell to say so; on Windows "~\" does too. There, a name
+    /// without the ending of a program stands for the file that has one, as the shell of Windows takes it.
+    /// </summary>
+    public static string Expand(string path)
+    {
+        var full = path.StartsWith("~/", StringComparison.Ordinal) || (OperatingSystem.IsWindows() && path.StartsWith("~\\", StringComparison.Ordinal))
+            ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), path[2..])
+            : path;
+        return OperatingSystem.IsWindows() && !File.Exists(full)
+            ? WindowsProgramEndings.Select(ending => full + ending).FirstOrDefault(File.Exists) ?? full
+            : full;
+    }
 
     /// <summary>Why the program cannot be run; null if it can.</summary>
     public static string? Problem(string path)
     {
         var full = Expand(path);
-        if (!Path.IsPathRooted(full))
+        if (!Path.IsPathFullyQualified(full))
         {
-            return "Enter the full path of the program, for example ~/bin/print-file.";
+            return OperatingSystem.IsWindows()
+                ? "Enter the full path of the program, for example ~\\bin\\print-file.exe."
+                : "Enter the full path of the program, for example ~/bin/print-file.";
         }
 
         if (!File.Exists(full))
@@ -40,10 +55,15 @@ public static class PrintProgramPath
             return "There is no file at the path of the program.";
         }
 
+        if (OperatingSystem.IsWindows())
+        {
+            return WindowsProgramEndings.Contains(Path.GetExtension(full), StringComparer.OrdinalIgnoreCase)
+                ? null
+                : "The program has to be an .exe or .com file. A script would be started through cmd.exe, which reads the arguments once more.";
+        }
+
         const UnixFileMode Executable = UnixFileMode.UserExecute | UnixFileMode.GroupExecute | UnixFileMode.OtherExecute;
-        return !OperatingSystem.IsWindows() && (File.GetUnixFileMode(full) & Executable) == 0
-            ? "The program is not executable."
-            : null;
+        return (File.GetUnixFileMode(full) & Executable) == 0 ? "The program is not executable." : null;
     }
 }
 
