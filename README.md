@@ -66,8 +66,8 @@ the clipboard.
 - **Linux and Windows, from the same code.** MQTT with TLS and the camera are plain .NET; the file dialog, the
   clipboard and the secret store come from Avalonia and Meerkat. Where the two systems differ, the text says so:
   the folder of the plugins, and what counts as a print program (on Windows an `.exe` or `.com` file, see
-  [Starting a print](#starting-a-print)). The automated tests run on both. The plugin was loaded by Meerkat on
-  Linux only, never by Meerkat on Windows, so its entry in `Meerkat.Plugins.BambuPrinter.xml` still names Linux only.
+  [Starting a print](#starting-a-print)). The automated tests run on both. Meerkat 2.7.0 on
+  Windows has loaded it and shown its tab, and its entry in `Meerkat.Plugins.BambuPrinter.xml` names both systems.
 - The .NET 10 SDK (building Meerkat itself asks for 10.0.404 or later) and `git`.
 - On this computer: `secret-tool` (package `libsecret-tools` on Ubuntu) with a keyring that offers the
   Secret Service, a desktop that can show a file dialog, and what Meerkat itself needs. For starting

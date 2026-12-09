@@ -1,8 +1,8 @@
 # Notes for coding assistants
 
 This project is a plugin for [Meerkat](https://github.com/dominique-boerner/meerkat) 2.x. Its tests run on
-Linux and Windows, but Meerkat has loaded it on Linux only: claim no more than that without having run it
-there. Meerkat loads the assembly from its plugins
+Linux and Windows, and Meerkat has loaded it on both (on Windows only up to its tab, no printer reached): claim
+no more than that without having run it there. Meerkat loads the assembly from its plugins
 folder; every public class in it that implements `IOverlayWidget` becomes a widget. The contracts come as
 the packages `DominiqueBoerner.Meerkat.*` from nuget.org, or from the source tree named by `MeerkatSource`;
 read their types instead of guessing them, and `docs/building-widgets.md` of Meerkat for how they are meant

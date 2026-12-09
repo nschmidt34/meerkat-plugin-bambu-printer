@@ -6,6 +6,7 @@
   <Description>Watches a Bambu Lab printer in LAN mode: state, temperatures, filament and camera. Pauses, stops and preheats, and starts sliced files through a program of your own.</Description>
   <Repository>https://github.com/nschmidt34/meerkat-plugin-bambu-printer</Repository>
   <Platforms>
+    <Platform>windows</Platform>
     <Platform>linux</Platform>
   </Platforms>
   <Contracts>2</Contracts>
