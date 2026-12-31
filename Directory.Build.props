@@ -20,4 +20,9 @@
     -->
     <MeerkatRoot Condition="'$(MeerkatSource)' != ''">$([MSBuild]::EnsureTrailingSlash('$(MeerkatSource)'))</MeerkatRoot>
   </PropertyGroup>
+  <!-- The Avalonia of that tree wins over the number above: plugin and Meerkat have to be built against the same one. -->
+  <PropertyGroup Condition="'$(MeerkatRoot)' != '' And Exists('$(MeerkatRoot)Directory.Build.props')">
+    <_MeerkatAvalonia>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(MeerkatRoot)Directory.Build.props')), 'AvaloniaVersion>([0-9][^&lt;]*)&lt;').Groups[1].Value)</_MeerkatAvalonia>
+    <AvaloniaVersion Condition="'$(_MeerkatAvalonia)' != ''">$(_MeerkatAvalonia)</AvaloniaVersion>
+  </PropertyGroup>
 </Project>

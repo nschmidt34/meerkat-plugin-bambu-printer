@@ -46,7 +46,9 @@ public sealed class PrinterWidget : IOverlayWidget
 
     public Control HeaderView => _headerView ??= new PrinterHeaderView { DataContext = _viewModel };
 
+#pragma warning disable CS0618 // Meerkat still shows such a page; moving to IOverlayWidget.Settings is open.
     public IWidgetSettingsPage SettingsPage => _settingsPage;
+#pragma warning restore CS0618
 
     public WidgetStatus? Status => _viewModel.Status;
 
